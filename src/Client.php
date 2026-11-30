@@ -36,9 +36,9 @@ class Client extends SellerLedger
     return $this->get("business", [], "business");
   }
 
-  public function getCategories()
+  public function getCategories($parameters = [])
   {
-    return $this->get("categories", [], "categories");
+    return $this->get("categories", $parameters, "categories");
   }
 
   public function getConnections($parameters = [])
