@@ -377,7 +377,7 @@ class Client extends SellerLedger
   private function get($path, $parameters, $property)
   {
     if ($parameters != []) {
-      $response = $this->client->get($path, ["query" => $parameters]);
+      $response = $this->client->get($path, ["query" => $this->queryString($parameters)]);
     } else {
       $response = $this->client->get($path);
     }
@@ -407,6 +407,11 @@ class Client extends SellerLedger
   {
     $body = json_decode($response->getBody());
     return is_object($body) && isset($body->$property) ? $body->$property : null;
+  }
+
+  private function queryString($parameters)
+  {
+    return preg_replace('/%5B\d+%5D=/', '%5B%5D=', http_build_query($parameters, '', '&', PHP_QUERY_RFC3986));
   }
 
   private function paymentRefundsPath($connection_id, $payment_id)

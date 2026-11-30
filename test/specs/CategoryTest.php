@@ -31,8 +31,6 @@ class CategoryTest extends SellerLedgerTestBase
       $this->client->getCategories(["per_page" => 100, "types" => ["expense", "income"]]);
 
       $request = reset($this->history)['request'];
-      parse_str($request->getUri()->getQuery(), $query);
-      $this->assertSame("100", $query["per_page"]);
-      $this->assertSame(["expense", "income"], $query["types"]);
+      $this->assertSame("per_page=100&types%5B%5D=expense&types%5B%5D=income", $request->getUri()->getQuery());
     }
 }
