@@ -23,4 +23,14 @@ class CategoryTest extends SellerLedgerTestBase
           "categories" => $response
       ]));
     }
+
+    public function testCategoriesTakeParameters()
+    {
+      $this->http->append(new Response(200, [], json_encode(["categories" => []])));
+
+      $this->client->getCategories(["per_page" => 100, "types" => ["expense", "income"]]);
+
+      $request = reset($this->history)['request'];
+      $this->assertSame("per_page=100&types%5B%5D=expense&types%5B%5D=income", $request->getUri()->getQuery());
+    }
 }
