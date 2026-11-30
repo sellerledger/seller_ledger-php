@@ -63,10 +63,123 @@ class Client extends SellerLedger
     return $this->delete("connections/" . $id, "connection");
   }
 
+  public function getPayouts($connection_id, $parameters = [])
+  {
+    $this->throwIfNull($connection_id, "Connection ID");
+
+    return $this->get("connections/" . $connection_id . "/payouts", $parameters, "payouts");
+  }
+
+  public function getPayout($connection_id, $id, $parameters = [])
+  {
+    $this->throwIfNull($connection_id, "Connection ID");
+    $this->throwIfNull($id, "Payout ID");
+
+    return $this->get("connections/" . $connection_id . "/payouts/" . $id, $parameters, "payout");
+  }
+
   public function createPayout($connection_id, $parameters = [])
   {
-    $this->throwIfNull($connection_id, "connection_id");
+    $this->throwIfNull($connection_id, "Connection ID");
+
     return $this->post("connections/" . $connection_id . "/payouts", $parameters, "payout");
+  }
+
+  public function updatePayout($connection_id, $id, $parameters = [])
+  {
+    $this->throwIfNull($connection_id, "Connection ID");
+    $this->throwIfNull($id, "Payout ID");
+
+    return $this->put("connections/" . $connection_id . "/payouts/" . $id, $parameters, "payout");
+  }
+
+  public function deletePayout($connection_id, $id)
+  {
+    $this->throwIfNull($connection_id, "Connection ID");
+    $this->throwIfNull($id, "Payout ID");
+
+    return $this->delete("connections/" . $connection_id . "/payouts/" . $id, "payout");
+  }
+
+  public function getPayments($connection_id, $parameters = [])
+  {
+    $this->throwIfNull($connection_id, "Connection ID");
+
+    return $this->get("connections/" . $connection_id . "/payments", $parameters, "payments");
+  }
+
+  public function getPayment($connection_id, $id, $parameters = [])
+  {
+    $this->throwIfNull($connection_id, "Connection ID");
+    $this->throwIfNull($id, "Transaction ID");
+
+    return $this->get("connections/" . $connection_id . "/payments/" . $id, $parameters, "payment");
+  }
+
+  public function createPayment($connection_id, $parameters = [])
+  {
+    $this->throwIfNull($connection_id, "Connection ID");
+
+    return $this->post("connections/" . $connection_id . "/payments", $parameters, "payment");
+  }
+
+  public function updatePayment($connection_id, $id, $parameters = [])
+  {
+    $this->throwIfNull($connection_id, "Connection ID");
+    $this->throwIfNull($id, "Transaction ID");
+
+    return $this->put("connections/" . $connection_id . "/payments/" . $id, $parameters, "payment");
+  }
+
+  public function deletePayment($connection_id, $id)
+  {
+    $this->throwIfNull($connection_id, "Connection ID");
+    $this->throwIfNull($id, "Transaction ID");
+
+    return $this->delete("connections/" . $connection_id . "/payments/" . $id, "payment");
+  }
+
+  public function getPaymentRefunds($connection_id, $payment_id, $parameters = [])
+  {
+    $this->throwIfNull($connection_id, "Connection ID");
+    $this->throwIfNull($payment_id, "Payment ID");
+
+    return $this->get($this->paymentRefundsPath($connection_id, $payment_id), $parameters, "refunds");
+  }
+
+  public function getPaymentRefund($connection_id, $payment_id, $id, $parameters = [])
+  {
+    $this->throwIfNull($connection_id, "Connection ID");
+    $this->throwIfNull($payment_id, "Payment ID");
+    $this->throwIfNull($id, "Transaction ID");
+
+    return $this->get($this->paymentRefundsPath($connection_id, $payment_id) . "/" . $id, $parameters, "refund");
+  }
+
+  public function createPaymentRefund($connection_id, $payment_id, $parameters = [])
+  {
+    $this->throwIfNull($connection_id, "Connection ID");
+    $this->throwIfNull($payment_id, "Payment ID");
+
+    return $this->post($this->paymentRefundsPath($connection_id, $payment_id), $parameters, "refund");
+  }
+
+  public function updatePaymentRefund($connection_id, $payment_id, $id, $parameters = [])
+  {
+    $this->throwIfNull($connection_id, "Connection ID");
+    $this->throwIfNull($payment_id, "Payment ID");
+    $this->throwIfNull($id, "Transaction ID");
+
+    return $this->put($this->paymentRefundsPath($connection_id, $payment_id) . "/" . $id, $parameters, "refund");
+  }
+
+  public function deletePaymentRefund($connection_id, $payment_id, $id)
+  {
+    $this->throwIfNull($connection_id, "Connection ID");
+    $this->throwIfNull($payment_id, "Payment ID");
+    $this->throwIfNull($id, "Transaction ID");
+
+    return $this->delete($this->paymentRefundsPath($connection_id, $payment_id) . "/" . $id, "refund");
   }
 
   public function revokeApiKey()
@@ -294,6 +407,11 @@ class Client extends SellerLedger
   {
     $body = json_decode($response->getBody());
     return is_object($body) && isset($body->$property) ? $body->$property : null;
+  }
+
+  private function paymentRefundsPath($connection_id, $payment_id)
+  {
+    return "connections/" . $connection_id . "/payments/" . $payment_id . "/refunds";
   }
 
   private function throwIfNull($var, $name)

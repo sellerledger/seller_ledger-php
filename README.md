@@ -104,26 +104,58 @@ Add `payments` to say how an order was paid, or how a refund was returned:
 ]],
 ```
 
-## Payouts (payment processor connections)
+## Payments, refunds and payouts (sales channel and payment processor connections)
+
+A connection whose kind is `sales_channel` or `payment_processor` can send the money it
+paid out. Send each payment with its fee, each refund under the payment it refunds, and the
+payout; anything else the payout took (monthly fees, adjustments) is a transaction on the
+same connection with the payout's id.
 
 ```php
+$client->createPayment($processorConnectionId, [
+    "transaction_id"      => "ch_3Q...",          // optional; your id, unique within the connection
+    "amount"              => 110.00,              // what the buyer paid
+    "fee_amount"          => 3.49,                // the processor's fee on it
+    "currency_code"       => "USD",
+    "paid_at"             => "2026-01-15T10:00:00Z",
+    "processor_charge_id" => "ch_3Q...",          // links it to the store's order payment
+    "payout_id"           => "po_123",
+]);
+
+$client->createPaymentRefund($processorConnectionId, "ch_3Q...", [
+    "transaction_id" => "re_3Q...",               // optional
+    "amount"         => 20.00,                    // never negative; refunds of a payment cannot exceed it
+    "fee_amount"     => 0.00,                     // the fee the processor gave back, if any
+    "currency_code"  => "USD",
+    "paid_at"        => "2026-01-18T10:00:00Z",
+    "payout_id"      => "po_123",
+]);
+
+$client->createTransaction([
+    "connection_id"    => $processorConnectionId,
+    "transaction_id"   => "fee_jan",
+    "transaction_date" => "2026-01-19T00:00:00Z",
+    "transacted_with"  => "WooPayments",
+    "description"      => "Monthly fee",
+    "amount"           => -5.00,
+    "currency_code"    => "USD",
+    "category_id"      => $expenseCategoryId,
+    "payout_id"        => "po_123",
+]);
+
 $client->createPayout($processorConnectionId, [
     "payout_id"     => "po_123",
-    "amount"        => 104.13,
+    "amount"        => 81.51,                     // what reached the bank
     "currency_code" => "USD",
-    "paid_out_at"   => "2026-01-20T00:00:00Z",
-    "transactions"  => [[
-        "transaction_id"      => "txn_1",
-        "type"                => "charge",         // charge, refund, dispute, dispute_reversal, fee, adjustment
-        "amount"              => 110.00,           // signed: refunds are negative
-        "fee"                 => 3.49,
-        "net"                 => 106.51,
-        "currency_code"       => "USD",
-        "created_at"          => "2026-01-15T10:00:00Z",
-        "processor_charge_id" => "ch_3Q...",
-    ]],
+    "payout_date"   => "2026-01-20T00:00:00Z",
+    "status"        => "paid",                    // paid, in_transit, pending, failed, canceled
 ]);
 ```
+
+Each has `get`, `update` and `delete` methods too (`getPayments`, `updatePayment`,
+`deletePaymentRefund`, `getPayouts`, ...). A payout is reconciled against everything sent with
+its `payout_id`, whichever arrives first. An order or refund sent without `payments` can carry
+a `payout_id` itself; one sent with `payments` is settled by those payments.
 
 ## Sales tax calculation
 
